@@ -33,3 +33,6 @@ bool house_has_chute(const house_t *house);
 int house_get_apartments(const house_t *house);
 unsigned char house_get_floors(const house_t *house);
 double house_get_average_area(const house_t *house);
+bool house_is_owned(const house_t *house);
+
+bool house_set_owned(house_t *house);

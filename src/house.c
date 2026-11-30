@@ -1,8 +1,8 @@
 #include "house.h"
 
-#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 struct House
 {
@@ -15,6 +15,7 @@ struct House
     int apartments;
     unsigned char floors;
     double average_area;
+    bool is_owned;
 };
 
 house_t *house_create(
@@ -54,6 +55,7 @@ house_t *house_create(
     house->apartments = apartments;
     house->floors = floors;
     house->average_area = average_area;
+    house->is_owned = false;
 
     return house;
 }
@@ -106,4 +108,30 @@ unsigned char house_get_floors(const house_t *house)
 double house_get_average_area(const house_t *house)
 {
     return house->average_area;
+}
+
+bool house_is_owned(const house_t *house)
+{
+    if (house == NULL)
+    {
+        return false;
+    }
+
+    return house->is_owned;
+}
+
+bool house_set_owned(house_t *house)
+{
+    if (house == NULL)
+    {
+        return false;
+    }
+
+    if (house->is_owned == true)
+    {
+        return false;
+    }
+
+    house->is_owned = true;
+    return true;
 }
