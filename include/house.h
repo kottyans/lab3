@@ -1,0 +1,35 @@
+#pragma once
+
+#include <stdbool.h>
+
+typedef enum
+{
+    HOUSE_PANEL,
+    HOUSE_BRICK,
+    HOUSE_MONOLITH
+} house_type_t;
+
+typedef struct House house_t;
+
+house_t *house_create(
+    const char *developer,
+    const char *district,
+    house_type_t type,
+    unsigned short year,
+    bool has_elevator,
+    bool has_chute,
+    int apartments,
+    unsigned char floors,
+    double average_area);
+
+void house_destroy(house_t *house);
+
+const char *house_get_developer(const house_t *house);
+const char *house_get_district(const house_t *house);
+house_type_t house_get_type(const house_t *house);
+unsigned short house_get_year(const house_t *house);
+bool house_has_elevator(const house_t *house);
+bool house_has_chute(const house_t *house);
+int house_get_apartments(const house_t *house);
+unsigned char house_get_floors(const house_t *house);
+double house_get_average_area(const house_t *house);
