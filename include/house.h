@@ -18,7 +18,7 @@ house_t *house_create(
     unsigned short year,
     bool has_elevator,
     bool has_chute,
-    int apartments,
+    unsigned char apartments,
     unsigned char floors,
     double average_area);
 
@@ -30,9 +30,10 @@ house_type_t house_get_type(const house_t *house);
 unsigned short house_get_year(const house_t *house);
 bool house_has_elevator(const house_t *house);
 bool house_has_chute(const house_t *house);
-int house_get_apartments(const house_t *house);
+unsigned char house_get_apartments(const house_t *house);
 unsigned char house_get_floors(const house_t *house);
 double house_get_average_area(const house_t *house);
+
 bool house_is_owned(const house_t *house);
 
 bool house_set_owned(house_t *house);

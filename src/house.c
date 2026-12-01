@@ -12,7 +12,7 @@ struct House
     unsigned short year;
     bool has_elevator;
     bool has_chute;
-    int apartments;
+    unsigned char apartments;
     unsigned char floors;
     double average_area;
     bool is_owned;
@@ -25,7 +25,7 @@ house_t *house_create(
     unsigned short year,
     bool has_elevator,
     bool has_chute,
-    int apartments,
+    unsigned char apartments,
     unsigned char floors,
     double average_area)
 {
@@ -95,7 +95,7 @@ bool house_has_chute(const house_t *house)
     return house->has_chute;
 }
 
-int house_get_apartments(const house_t *house)
+unsigned char house_get_apartments(const house_t *house)
 {
     return house->apartments;
 }

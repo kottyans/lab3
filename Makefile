@@ -1,20 +1,26 @@
 CC=gcc
 CFLAGS=-O2 -Iinclude
-TARGET=test_deque
 
-SRCS=src/house.c src/deque.c tests/test_deque.c
+TEST_DEQUE=test_deque
+TEST_GENERATOR=test_generator
+
+DEQUE_SRCS=src/house.c src/deque.c tests/test_deque.c
+GENERATOR_SRCS=src/house.c src/generator.c tests/test_generator.c
 
 RMCMD=rm -f
 ifeq ($(OS), Windows_NT)
-	RMCMD=del /f
+    RMCMD=del /f
 endif
 
-all: $(TARGET)
+all: $(TEST_DEQUE) $(TEST_GENERATOR)
 
-$(TARGET): $(SRCS)
+$(TEST_DEQUE): $(DEQUE_SRCS)
+	$(CC) $(CFLAGS) $^ -o $@
+
+$(TEST_GENERATOR): $(GENERATOR_SRCS)
 	$(CC) $(CFLAGS) $^ -o $@
 
 clean:
-	$(RMCMD) $(TARGET)
+	$(RMCMD) $(TEST_DEQUE) $(TEST_GENERATOR)
 
 .PHONY: all clean
