@@ -2,12 +2,12 @@
 
 #include <stdlib.h>
 
-typedef struct Node
+struct Node
 {
     house_t *house;
-    struct Node *next;
-    struct Node *prev;
-} node_t;
+    node_t *next;
+    node_t *prev;
+};
 
 struct Deque
 {
@@ -39,15 +39,7 @@ void deque_destroy(deque_t *deque)
         return;
     }
 
-    node_t *current = deque->head;
-
-    while (current != NULL)
-    {
-        node_t *next = current->next;
-        house_destroy(current->house);
-        free(current);
-        current = next;
-    }
+    deque_clear(deque);
 
     free(deque);
 }
@@ -205,4 +197,262 @@ size_t deque_size(const deque_t *deque)
         return 0;
     }
     return deque->size;
+}
+
+node_t *deque_begin(const deque_t *deque)
+{
+    if (deque == NULL)
+    {
+        return NULL;
+    }
+
+    return deque->head;
+}
+
+node_t *deque_end(const deque_t *deque)
+{
+    if (deque == NULL)
+    {
+        return NULL;
+    }
+
+    return deque->tail;
+}
+
+node_t *deque_next(const node_t *node)
+{
+    if (node == NULL)
+    {
+        return NULL;
+    }
+
+    return node->next;
+}
+
+node_t *deque_prev(const node_t *node)
+{
+    if (node == NULL)
+    {
+        return NULL;
+    }
+
+    return node->prev;
+}
+
+const house_t *deque_get_house(const node_t *node)
+{
+    if (node == NULL)
+    {
+        return NULL;
+    }
+
+    return node->house;
+}
+
+node_t *deque_get(const deque_t *deque, size_t index)
+{
+    if (deque == NULL)
+    {
+        return NULL;
+    }
+
+    if (index >= deque->size)
+    {
+        return NULL;
+    }
+
+    if (index < deque->size / 2)
+    {
+        node_t *current = deque_begin(deque);
+
+        for (size_t i = 0; i < index; i++)
+        {
+            current = deque_next(current);
+        }
+
+        return current;
+    }
+    else
+    {
+        node_t *current = deque_end(deque);
+
+        for (size_t i = deque->size - 1; i > index; i--)
+        {
+            current = deque_prev(current);
+        }
+
+        return current;
+    }
+}
+
+bool deque_swap(node_t *first, node_t *second)
+{
+    if (first == NULL || second == NULL)
+    {
+        return false;
+    }
+
+    house_t *temp = first->house;
+    first->house = second->house;
+    second->house = temp;
+
+    return true;
+}
+
+bool deque_insert(deque_t *deque, house_t *house, size_t index)
+{
+    if (deque == NULL || house == NULL || index > deque->size)
+    {
+        return false;
+    }
+
+    if (index == 0)
+    {
+        return deque_push_front(deque, house);
+    }
+
+    if (index == deque->size)
+    {
+        return deque_push_back(deque, house);
+    }
+
+    node_t *current = deque_get(deque, index);
+
+    node_t *new_node = malloc(sizeof(node_t));
+
+    if (new_node == NULL)
+    {
+        return false;
+    }
+
+    if (!house_set_owned(house))
+    {
+        free(new_node);
+        return false;
+    }
+
+    new_node->next = current;
+    new_node->prev = current->prev;
+    new_node->house = house;
+
+    current->prev->next = new_node;
+    current->prev = new_node;
+
+    deque->size++;
+
+    return true;
+}
+
+bool deque_remove(deque_t *deque, size_t index)
+{
+    if (deque == NULL || index >= deque->size)
+    {
+        return false;
+    }
+
+    if (index == 0)
+    {
+        return deque_pop_front(deque);
+    }
+
+    if (index == deque->size - 1)
+    {
+        return deque_pop_back(deque);
+    }
+
+    node_t *current = deque_get(deque, index);
+
+    current->prev->next = current->next;
+    current->next->prev = current->prev;
+
+    house_destroy(current->house);
+
+    free(current);
+
+    deque->size--;
+
+    return true;
+}
+
+void deque_clear(deque_t *deque)
+{
+    if (deque == NULL)
+    {
+        return;
+    }
+
+    while (deque->size > 0)
+    {
+        deque_pop_front(deque);
+    }
+}
+
+deque_t *deque_from_array(house_t *const *array, size_t size)
+{
+    if (array == NULL && size != 0)
+    {
+        return NULL;
+    }
+
+    deque_t *deque = deque_create();
+
+    if (deque == NULL)
+    {
+        return NULL;
+    }
+
+    for (size_t i = 0; i < size; i++)
+    {
+        house_t *cloned_house = house_clone(array[i]);
+
+        if (cloned_house == NULL)
+        {
+            deque_destroy(deque);
+            return NULL;
+        }
+
+        if (!deque_push_back(deque, cloned_house))
+        {
+            house_destroy(cloned_house);
+            deque_destroy(deque);
+            return NULL;
+        }
+    }
+    return deque;
+}
+
+house_t **deque_to_array(const deque_t *deque)
+{
+    if (deque == NULL || deque->size == 0)
+    {
+        return NULL;
+    }
+
+    house_t **array = malloc(deque->size * sizeof(house_t *));
+
+    if (array == NULL)
+    {
+        return NULL;
+    }
+
+    node_t *current = deque_begin(deque);
+
+    for (size_t i = 0; i < deque->size; i++)
+    {
+        array[i] = house_clone(current->house);
+        if (array[i] == NULL)
+        {
+            for (size_t j = 0; j < i; j++)
+            {
+                house_destroy(array[j]);
+            }
+
+            free(array);
+            return NULL;
+        }
+
+        current = deque_next(current);
+    }
+
+    return array;
 }

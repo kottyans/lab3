@@ -37,3 +37,5 @@ double house_get_average_area(const house_t *house);
 bool house_is_owned(const house_t *house);
 
 bool house_set_owned(house_t *house);
+
+house_t *house_clone(const house_t *house);

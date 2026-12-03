@@ -135,3 +135,22 @@ bool house_set_owned(house_t *house)
     house->is_owned = true;
     return true;
 }
+
+house_t *house_clone(const house_t *house)
+{
+    if (house == NULL)
+    {
+        return NULL;
+    }
+
+    return house_create(
+        house->developer,
+        house->district,
+        house->type,
+        house->year,
+        house->has_elevator,
+        house->has_chute,
+        house->apartments,
+        house->floors,
+        house->average_area);
+}
