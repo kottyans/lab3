@@ -11,32 +11,6 @@
 #include <time.h>
 #include <string.h>
 
-static bool generate_data(deque_t *deque, size_t count)
-{
-    if (deque == NULL)
-    {
-        return false;
-    }
-
-    for (size_t i = 0; i < count; i++)
-    {
-        house_t *house = generate_house();
-
-        if (house == NULL)
-        {
-            return false;
-        }
-
-        if (!deque_push_back(deque, house))
-        {
-            house_destroy(house);
-            return false;
-        }
-    }
-
-    return true;
-}
-
 static bool read_data(deque_t *deque, const cli_t *cli)
 {
     if (deque == NULL || cli == NULL)

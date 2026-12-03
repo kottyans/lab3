@@ -86,3 +86,29 @@ house_t *generate_house(void)
 
     return house;
 }
+
+bool generate_data(deque_t *deque, size_t count)
+{
+    if (deque == NULL)
+    {
+        return false;
+    }
+
+    for (size_t i = 0; i < count; i++)
+    {
+        house_t *house = generate_house();
+
+        if (house == NULL)
+        {
+            return false;
+        }
+
+        if (!deque_push_back(deque, house))
+        {
+            house_destroy(house);
+            return false;
+        }
+    }
+
+    return true;
+}
