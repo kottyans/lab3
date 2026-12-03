@@ -7,6 +7,7 @@ TEST_CLI=test_cli
 TEST_SORT=test_sort
 TEST_IO=test_io
 TARGET=lab3
+BENCHMARK=benchmark_sort
 
 DEQUE_SRCS=src/house.c src/deque.c tests/test_deque.c
 GENERATOR_SRCS=src/house.c src/generator.c tests/test_generator.c src/deque.c
@@ -14,13 +15,14 @@ CLI_SRCS=src/cli.c tests/test_cli.c
 SORT_SRCS=src/house.c src/deque.c src/sort.c src/comparator.c tests/test_sort.c
 IO_SRCS=src/house.c src/deque.c src/io.c tests/test_io.c
 MAIN_SRCS=src/main.c src/house.c src/deque.c src/generator.c src/cli.c src/sort.c src/comparator.c src/io.c
+BENCHMARK_SRCS=src/house.c src/deque.c src/generator.c src/sort.c src/comparator.c benchmark/benchmark.c
 
 RMCMD=rm -f
 ifeq ($(OS), Windows_NT)
     RMCMD=del /f
 endif
 
-all: $(TEST_DEQUE) $(TEST_GENERATOR) $(TEST_CLI) $(TEST_SORT) $(TEST_IO) $(TARGET) 
+all: $(TEST_DEQUE) $(TEST_GENERATOR) $(TEST_CLI) $(TEST_SORT) $(TEST_IO) $(TARGET) $(BENCHMARK)
 
 $(TEST_DEQUE): $(DEQUE_SRCS)
 	$(CC) $(CFLAGS) $^ -o $@
@@ -40,7 +42,16 @@ $(TEST_IO): $(IO_SRCS)
 $(TARGET): $(MAIN_SRCS)
 	$(CC) $(CFLAGS) $^ -o $@
 
-clean:
-	$(RMCMD) $(TEST_DEQUE) $(TEST_GENERATOR) $(TEST_CLI) $(TEST_SORT) $(TEST_IO) $(TARGET)
+$(BENCHMARK): $(BENCHMARK_SRCS)
+	$(CC) $(CFLAGS) $^ -o $@
 
-.PHONY: all clean
+clean:
+	$(RMCMD) $(TEST_DEQUE) $(TEST_GENERATOR) $(TEST_CLI) $(TEST_SORT) $(TEST_IO) $(TARGET) $(BENCHMARK)
+
+cleandata:
+	$(RMCMD) data/*.csv data/*.txt
+
+cleanbenchmark:
+	$(RMCMD) benchmark/results.csv benchmark/graph.png
+
+.PHONY: all clean cleandata cleanbenchmark
