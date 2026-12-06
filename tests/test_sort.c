@@ -1,5 +1,4 @@
 #include "sort.h"
-#include "comparator.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,12 +18,12 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    if (compare_year_asc(first, second) >= 0 ||
-        compare_year_asc(second, first) <= 0 ||
-        compare_year_asc(first, first) != 0 ||
-        compare_year_desc(first, second) <= 0 ||
-        compare_year_desc(second, first) >= 0 ||
-        compare_year_desc(first, first) != 0)
+    if (house_compare_asc(first, second) >= 0 ||
+        house_compare_asc(second, first) <= 0 ||
+        house_compare_asc(first, first) != 0 ||
+        house_compare_desc(first, second) <= 0 ||
+        house_compare_desc(second, first) >= 0 ||
+        house_compare_desc(first, first) != 0)
     {
         fputs("Comparation failed\n", stderr);
 
@@ -45,9 +44,9 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    if (cocktail_sort(NULL, compare_year_asc) ||
+    if (cocktail_sort(NULL, house_compare_asc) ||
         cocktail_sort(deque, NULL) ||
-        !cocktail_sort(deque, compare_year_asc) ||
+        !cocktail_sort(deque, house_compare_asc) ||
         deque_size(deque) != 0)
     {
         fputs("Empty deque sorting failed\n", stderr);
@@ -76,7 +75,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    if (!cocktail_sort(deque, compare_year_asc) ||
+    if (!cocktail_sort(deque, house_compare_asc) ||
         deque_size(deque) != 1 ||
         third != deque_get_house(deque_begin(deque)))
     {
@@ -106,7 +105,7 @@ int main(void)
         }
     }
 
-    if (!cocktail_sort(deque, compare_year_asc) ||
+    if (!cocktail_sort(deque, house_compare_asc) ||
         deque_size(deque) != size)
     {
         fputs("Ascending sorting failed\n", stderr);
@@ -129,7 +128,7 @@ int main(void)
         current = deque_next(current);
     }
 
-    if (!cocktail_sort(deque, compare_year_desc) ||
+    if (!cocktail_sort(deque, house_compare_desc) ||
         deque_size(deque) != size)
     {
         fputs("Descending sorting failed\n", stderr);
@@ -152,7 +151,7 @@ int main(void)
         current = deque_next(current);
     }
 
-    if (!cocktail_sort(deque, compare_year_desc) ||
+    if (!cocktail_sort(deque, house_compare_desc) ||
         deque_size(deque) != size)
     {
         fputs("Sorted deque test failed\n", stderr);
@@ -192,7 +191,7 @@ int main(void)
         }
     }
 
-    if (!cocktail_sort(deque, compare_year_asc) ||
+    if (!cocktail_sort(deque, house_compare_asc) ||
         deque_size(deque) != 3)
     {
         fputs("Equal years sorting failed\n", stderr);
@@ -232,7 +231,7 @@ int main(void)
         }
     }
 
-    if (!cocktail_sort(deque, compare_year_asc) ||
+    if (!cocktail_sort(deque, house_compare_asc) ||
         deque_size(deque) != 2 ||
         house_get_year(deque_get_house(deque_begin(deque))) != 1990 ||
         house_get_year(deque_get_house(deque_end(deque))) != 2020)

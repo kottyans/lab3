@@ -3,7 +3,6 @@
 #include "house.h"
 
 #include <stdlib.h>
-#include <stdbool.h>
 
 typedef struct Deque deque_t;
 

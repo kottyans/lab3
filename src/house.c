@@ -154,3 +154,88 @@ house_t *house_clone(const house_t *house)
         house->floors,
         house->average_area);
 }
+
+int house_compare_asc(const house_t *first, const house_t *second)
+{
+    if (first->year < second->year)
+    {
+        return -1;
+    }
+    if (first->year > second->year)
+    {
+        return 1;
+    }
+
+    int developer_result = strcmp(first->developer, second->developer);
+    if (developer_result != 0)
+    {
+        return developer_result < 0 ? -1 : 1;
+    }
+
+    int district_result = strcmp(first->district, second->district);
+    if (district_result != 0)
+    {
+        return district_result < 0 ? -1 : 1;
+    }
+
+    if (first->type < second->type)
+    {
+        return -1;
+    }
+    if (first->type > second->type)
+    {
+        return 1;
+    }
+
+    if (first->has_elevator < second->has_elevator)
+    {
+        return -1;
+    }
+    if (first->has_elevator > second->has_elevator)
+    {
+        return 1;
+    }
+
+    if (first->has_chute < second->has_chute)
+    {
+        return -1;
+    }
+    if (first->has_chute > second->has_chute)
+    {
+        return 1;
+    }
+
+    if (first->apartments < second->apartments)
+    {
+        return -1;
+    }
+    if (first->apartments > second->apartments)
+    {
+        return 1;
+    }
+
+    if (first->floors < second->floors)
+    {
+        return -1;
+    }
+    if (first->floors > second->floors)
+    {
+        return 1;
+    }
+
+    if (first->average_area < second->average_area)
+    {
+        return -1;
+    }
+    if (first->average_area > second->average_area)
+    {
+        return 1;
+    }
+
+    return 0;
+}
+
+int house_compare_desc(const house_t *first, const house_t *second)
+{
+    return house_compare_asc(second, first);
+}

@@ -39,3 +39,19 @@ bool house_is_owned(const house_t *house);
 bool house_set_owned(house_t *house);
 
 house_t *house_clone(const house_t *house);
+
+/**
+ * @brief Сравнивает дома по всем полям в порядке возрастания.
+ * @param first Первый дом (не NULL).
+ * @param second Второй дом (не NULL).
+ * @return -1, 0 или 1, если первый дом меньше, равен или больше второго.
+ */
+int house_compare_asc(const house_t *first, const house_t *second);
+
+/**
+ * @brief Сравнивает дома в обратном порядке.
+ * @param first Первый дом (не NULL).
+ * @param second Второй дом (не NULL).
+ * @return Результат сравнения в порядке убывания.
+ */
+int house_compare_desc(const house_t *first, const house_t *second);

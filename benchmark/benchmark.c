@@ -2,7 +2,6 @@
 #include "deque.h"
 #include "generator.h"
 #include "sort.h"
-#include "comparator.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -35,7 +34,7 @@ static bool measure_time(size_t count, double *sort_time)
 
     clock_t start = clock();
 
-    bool result = cocktail_sort(deque, compare_year_asc);
+    bool result = cocktail_sort(deque, house_compare_asc);
 
     clock_t end = clock();
 

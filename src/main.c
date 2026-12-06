@@ -3,7 +3,6 @@
 #include "deque.h"
 #include "generator.h"
 #include "sort.h"
-#include "comparator.h"
 #include "io.h"
 
 #include <stdio.h>
@@ -162,11 +161,11 @@ int main(int argc, char *argv[])
 
         if (cli_get_sort_order(cli) == ASCENDING_ORDER)
         {
-            compare = compare_year_asc;
+            compare = house_compare_asc;
         }
         else
         {
-            compare = compare_year_desc;
+            compare = house_compare_desc;
         }
 
         if (!cocktail_sort(deque, compare))
