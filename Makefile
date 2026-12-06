@@ -1,6 +1,7 @@
 CC=gcc
 CFLAGS=-O2 -Iinclude
 
+TEST_HOUSE=test_house
 TEST_DEQUE=test_deque
 TEST_GENERATOR=test_generator
 TEST_CLI=test_cli
@@ -9,6 +10,7 @@ TEST_IO=test_io
 TARGET=lab3
 BENCHMARK=benchmark_sort
 
+HOUSE_SRCS=src/house.c tests/test_house.c
 DEQUE_SRCS=src/house.c src/deque.c tests/test_deque.c
 GENERATOR_SRCS=src/house.c src/generator.c tests/test_generator.c src/deque.c
 CLI_SRCS=src/cli.c tests/test_cli.c
@@ -22,7 +24,10 @@ ifeq ($(OS), Windows_NT)
     RMCMD=del /f
 endif
 
-all: $(TEST_DEQUE) $(TEST_GENERATOR) $(TEST_CLI) $(TEST_SORT) $(TEST_IO) $(TARGET) $(BENCHMARK)
+all: $(TEST_HOUSE) $(TEST_DEQUE) $(TEST_GENERATOR) $(TEST_CLI) $(TEST_SORT) $(TEST_IO) $(TARGET) $(BENCHMARK)
+
+$(TEST_HOUSE): $(HOUSE_SRCS)
+	$(CC) $(CFLAGS) $^ -o $@
 
 $(TEST_DEQUE): $(DEQUE_SRCS)
 	$(CC) $(CFLAGS) $^ -o $@
@@ -46,7 +51,7 @@ $(BENCHMARK): $(BENCHMARK_SRCS)
 	$(CC) $(CFLAGS) $^ -o $@
 
 clean:
-	$(RMCMD) $(TEST_DEQUE) $(TEST_GENERATOR) $(TEST_CLI) $(TEST_SORT) $(TEST_IO) $(TARGET) $(BENCHMARK)
+	$(RMCMD) $(TEST_HOUSE) $(TEST_DEQUE) $(TEST_GENERATOR) $(TEST_CLI) $(TEST_SORT) $(TEST_IO) $(TARGET) $(BENCHMARK)
 
 cleandata:
 	$(RMCMD) data/*.csv data/*.txt
