@@ -16,17 +16,17 @@ static bool test_create_and_getters(void)
     const char *district = "Center";
 
     house_t *house = house_create(developer, district, HOUSE_PANEL,
-                                  2000, false, true, 40, 10, 50.0);
+                                  2000, false, true, 480, 10, 50.0);
 
     bool passed = house != NULL &&
-                  strcmp(house_get_developer(house), developer) == 0 &&
-                  strcmp(house_get_district(house), district) == 0 &&
-                  house_get_type(house) == HOUSE_PANEL &&
-                  house_get_year(house) == 2000 &&
-                  !house_has_elevator(house) && house_has_chute(house) &&
-                  house_get_apartments(house) == 40 &&
-                  house_get_floors(house) == 10 &&
-                  house_get_average_area(house) == 50.0 && !house_is_owned(house);
+        strcmp(house_get_developer(house), developer) == 0 &&
+        strcmp(house_get_district(house), district) == 0 &&
+        house_get_type(house) == HOUSE_PANEL &&
+        house_get_year(house) == 2000 &&
+        !house_has_elevator(house) && house_has_chute(house) &&
+        house_get_apartments(house) == 480 &&
+        house_get_floors(house) == 10 &&
+        house_get_average_area(house) == 50.0 && !house_is_owned(house);
     house_destroy(house);
     return passed;
 }
@@ -59,7 +59,7 @@ static bool test_string_limit(void)
     house_t *house = house_create(name, name, HOUSE_PANEL, 2000, false, false, 40, 10, 50.0);
 
     bool passed = house != NULL && strcmp(house_get_developer(house), name) == 0 &&
-                  strcmp(house_get_district(house), name) == 0;
+        strcmp(house_get_district(house), name) == 0;
     house_destroy(house);
     return passed;
 }
@@ -108,7 +108,7 @@ static bool test_clone(void)
     house_t *copy = house_clone(house);
 
     bool passed = copy != NULL && copy != house && !house_is_owned(copy) &&
-                  house_compare_asc(house, copy) == 0;
+        house_compare_asc(house, copy) == 0;
     if (copy == house)
     {
         house_destroy(house);
@@ -116,11 +116,11 @@ static bool test_clone(void)
     }
     house_destroy(house);
     passed = passed && strcmp(house_get_developer(copy), "PIK") == 0 &&
-             strcmp(house_get_district(copy), "Center") == 0 &&
-             house_get_type(copy) == HOUSE_PANEL && house_get_year(copy) == 2000 &&
-             !house_has_elevator(copy) && !house_has_chute(copy) &&
-             house_get_apartments(copy) == 40 && house_get_floors(copy) == 10 &&
-             house_get_average_area(copy) == 50.0;
+        strcmp(house_get_district(copy), "Center") == 0 &&
+        house_get_type(copy) == HOUSE_PANEL && house_get_year(copy) == 2000 &&
+        !house_has_elevator(copy) && !house_has_chute(copy) &&
+        house_get_apartments(copy) == 40 && house_get_floors(copy) == 10 &&
+        house_get_average_area(copy) == 50.0;
     house_destroy(copy);
     return passed;
 }

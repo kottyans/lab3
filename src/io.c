@@ -26,7 +26,7 @@ bool io_write_csv(FILE *file, const deque_t *deque)
     {
         const house_t *house = deque_front(copy);
 
-        if (fprintf(file, "%s,%s,%d,%hu,%d,%d,%hhu,%hhu,%.2f\n",
+        if (fprintf(file, "%s,%s,%d,%hu,%d,%d,%hu,%hhu,%.2f\n",
                     house_get_developer(house),
                     house_get_district(house),
                     house_get_type(house),
@@ -87,7 +87,7 @@ bool io_read_csv(FILE *file, deque_t *deque)
         double average_area;
         char extra;
 
-        if (sscanf(line, "%49[^,],%49[^,],%1d,%5d,%1d,%1d,%3d,%3d,%lf %c", developer,
+        if (sscanf(line, "%49[^,],%49[^,],%1d,%5d,%1d,%1d,%5d,%3d,%lf %c", developer,
                    district,
                    &type,
                    &year,
@@ -105,7 +105,7 @@ bool io_read_csv(FILE *file, deque_t *deque)
             year < 1 || year > USHRT_MAX ||
             (elevator != 0 && elevator != 1) ||
             (chute != 0 && chute != 1) ||
-            apartments < 1 || apartments > UCHAR_MAX ||
+            apartments < 1 || apartments > USHRT_MAX ||
             floors < 1 || floors > UCHAR_MAX ||
             average_area <= 0)
         {
@@ -186,7 +186,7 @@ bool io_print_table(FILE *file, const deque_t *deque)
     {
         const house_t *house = deque_front(copy);
 
-        if (fprintf(file, "%-50s %-50s %-10s %-6hu %-10s %-7s %-12hhu %-8hhu %-15.2f\n",
+        if (fprintf(file, "%-50s %-50s %-10s %-6hu %-10s %-7s %-12hu %-8hhu %-15.2f\n",
                     house_get_developer(house),
                     house_get_district(house),
                     house_type_to_string(house_get_type(house)),

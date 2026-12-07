@@ -21,7 +21,7 @@ int main(void)
     printf("Year: %hu\n", house_get_year(house));
     printf("Elevator: %s\n", house_has_elevator(house) ? "YES" : "NO");
     printf("Chute: %s\n", house_has_chute(house) ? "YES" : "NO");
-    printf("Apartments: %hhu\n", house_get_apartments(house));
+    printf("Apartments: %hu\n", house_get_apartments(house));
     printf("Floors: %hhu\n", house_get_floors(house));
     printf("Average area: %.2f\n", house_get_average_area(house));
 

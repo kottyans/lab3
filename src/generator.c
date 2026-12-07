@@ -19,36 +19,41 @@ static const house_type_t house_types[] = {
     HOUSE_BRICK,
     HOUSE_MONOLITH};
 
+static int random_range(int min, int max)
+{
+    return min + rand() % (max - min + 1);
+}
+
 house_t *generate_house(void)
 {
-    const char *developer = developers[rand() % 4];
-    const char *district = districts[rand() % 4];
-    const house_type_t house_type = house_types[rand() % 3];
+    const char *developer = developers[random_range(0, 3)];
+    const char *district = districts[random_range(0, 3)];
+    const house_type_t house_type = house_types[random_range(0, 2)];
 
     unsigned char floors = 0;
     if (house_type == HOUSE_PANEL)
     {
-        floors = 5 + (rand() % (17 - 5 + 1));
+        floors = random_range(5, 17);
     }
     else if (house_type == HOUSE_BRICK)
     {
-        floors = 3 + (rand() % (12 - 3 + 1));
+        floors = random_range(3, 12);
     }
     else
     {
-        floors = 5 + (rand() % (30 - 5 + 1));
+        floors = random_range(5, 30);
     }
 
     bool has_elevator = true;
     if (floors <= 5)
     {
-        has_elevator = (rand() % 2 == 1);
+        has_elevator = (random_range(0, 1) == 1);
     }
 
-    unsigned short year = 1960 + (rand() % (2026 - 1960 + 1));
+    unsigned short year = random_range(1960, 2026);
 
     bool has_chute = false;
-    unsigned char chance = rand() % 100;
+    unsigned char chance = random_range(0, 99);
     if (year < 1990)
     {
         has_chute = (chance < 80);
@@ -62,11 +67,12 @@ house_t *generate_house(void)
         has_chute = (chance < 15);
     }
 
-    unsigned char apartments_per_floor = 2 + (rand() % (8 - 2 + 1));
+    unsigned char apartments_per_floor = random_range(2, 4);
 
-    unsigned char apartments = apartments_per_floor * floors;
+    unsigned char entrances = random_range(1, 6);
+    unsigned short apartments = apartments_per_floor * floors * entrances;
 
-    double average_area = (2000 + (rand() % 13001)) / 100.0;
+    double average_area = random_range(2000, 15000) / 100.0;
 
     house_t *house = house_create(
         developer,

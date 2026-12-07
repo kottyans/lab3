@@ -35,7 +35,7 @@ int main(void)
 
     house_t *third = house_create(
         "Donstroy", "Nagatinsky Zaton", HOUSE_MONOLITH,
-        2020, true, true, 120, 20, 85.75);
+        2020, true, true, 480, 20, 85.75);
 
     house_t *houses[] = {first, second, third};
 
@@ -87,7 +87,7 @@ int main(void)
         "Developer,District,Type,Year,Elevator,Chute,Apartments,Floors,Average area\n",
         "PIK,Khamovniki,0,2005,1,0,50,5,45.50\n",
         "LSR,Presnensky,1,1990,0,1,80,10,60.25\n",
-        "Donstroy,Nagatinsky Zaton,2,2020,1,1,120,20,85.75\n"};
+        "Donstroy,Nagatinsky Zaton,2,2020,1,1,480,20,85.75\n"};
 
     for (size_t i = 0; i < 4; i++)
     {
@@ -166,7 +166,7 @@ int main(void)
         "PIK,Center,0,2005,2,0,50,5,45.50\n",
         "PIK,Center,0,2005,1,2,50,5,45.50\n",
         "PIK,Center,0,2005,1,0,0,5,45.50\n",
-        "PIK,Center,0,2005,1,0,256,5,45.50\n",
+        "PIK,Center,0,2005,1,0,65536,5,45.50\n",
         "PIK,Center,0,2005,1,0,50,0,45.50\n",
         "PIK,Center,0,2005,1,0,50,256,45.50\n",
         "PIK,Center,0,2005,1,0,50,5,0\n",
