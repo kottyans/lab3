@@ -1,5 +1,47 @@
 #include "sort.h"
 
+static bool move_pass(deque_t *source, deque_t *target, compare_func_t compare, bool forward, bool *swapped)
+{
+    house_t *current = forward ? deque_take_front(source) : deque_take_back(source);
+    *swapped = false;
+
+    while (deque_size(source) > 0)
+    {
+        house_t *next = forward ? deque_take_front(source) : deque_take_back(source);
+        house_t *ready = current;
+        int result = compare(current, next);
+
+        if ((forward && result > 0) || (!forward && result < 0))
+        {
+            ready = next;
+            *swapped = true;
+        }
+        else
+        {
+            current = next;
+        }
+
+        bool added = forward ? deque_push_back(target, ready) : deque_push_front(target, ready);
+
+        if (!added)
+        {
+            house_destroy(ready);
+            house_destroy(current);
+            return false;
+        }
+    }
+
+    bool added = forward ? deque_push_back(target, current) : deque_push_front(target, current);
+
+    if (!added)
+    {
+        house_destroy(current);
+        return false;
+    }
+
+    return true;
+}
+
 bool cocktail_sort(deque_t *deque, compare_func_t compare)
 {
     if (deque == NULL || compare == NULL)
@@ -12,81 +54,25 @@ bool cocktail_sort(deque_t *deque, compare_func_t compare)
         return true;
     }
 
-    node_t *left = deque_begin(deque);
-    node_t *right = deque_end(deque);
+    deque_t *other = deque_create();
 
-    bool swapped = true;
-
-    while (swapped && left != right)
+    if (other == NULL)
     {
-        swapped = false;
-        node_t *current = left;
-        while (current != right)
+        return false;
+    }
+
+    bool forward_swapped = true;
+    bool backward_swapped = true;
+
+    while (forward_swapped && backward_swapped)
+    {
+        if (!move_pass(deque, other, compare, true, &forward_swapped) || !move_pass(other, deque, compare, false, &backward_swapped))
         {
-            node_t *next = deque_next(current);
-
-            const house_t *first = deque_get_house(current);
-            const house_t *second = deque_get_house(next);
-
-            if (compare(first, second) > 0)
-            {
-                if (!deque_swap(current, next))
-                {
-                    return false;
-                }
-
-                swapped = true;
-            }
-
-            current = next;
-        }
-
-        if (!swapped)
-        {
-            break;
-        }
-
-        right = deque_prev(right);
-
-        if (left == right)
-        {
-            break;
-        }
-
-        swapped = false;
-        current = right;
-
-        while (current != left)
-        {
-            node_t *prev = deque_prev(current);
-
-            const house_t *first = deque_get_house(prev);
-            const house_t *second = deque_get_house(current);
-
-            if (compare(first, second) > 0)
-            {
-                if (!deque_swap(prev, current))
-                {
-                    return false;
-                }
-
-                swapped = true;
-            }
-
-            current = prev;
-        }
-
-        if (!swapped)
-        {
-            break;
-        }
-
-        left = deque_next(left);
-
-        if (left == right)
-        {
-            break;
+            deque_destroy(other);
+            return false;
         }
     }
+
+    deque_destroy(other);
     return true;
 }
