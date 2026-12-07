@@ -130,15 +130,16 @@ bool deque_push_front(deque_t *deque, house_t *house)
     return true;
 }
 
-bool deque_pop_back(deque_t *deque)
+house_t *deque_take_back(deque_t *deque)
 {
     if (deque == NULL || deque->tail == NULL)
     {
-        return false;
+        return NULL;
     }
 
     node_t *current = deque->tail;
-    house_destroy(current->house);
+    house_t *house = current->house;
+    house_release(house);
 
     node_t *new_last = current->prev;
 
@@ -157,18 +158,32 @@ bool deque_pop_back(deque_t *deque)
 
     deque->size--;
 
-    return true;
+    return house;
 }
 
-bool deque_pop_front(deque_t *deque)
+bool deque_pop_back(deque_t *deque)
 {
-    if (deque == NULL || deque->head == NULL)
+    house_t *house = deque_take_back(deque);
+
+    if (house == NULL)
     {
         return false;
     }
 
+    house_destroy(house);
+    return true;
+}
+
+house_t *deque_take_front(deque_t *deque)
+{
+    if (deque == NULL || deque->head == NULL)
+    {
+        return NULL;
+    }
+
     node_t *current = deque->head;
-    house_destroy(current->house);
+    house_t *house = current->house;
+    house_release(house);
 
     node_t *new_first = current->next;
 
@@ -187,6 +202,19 @@ bool deque_pop_front(deque_t *deque)
 
     deque->size--;
 
+    return house;
+}
+
+bool deque_pop_front(deque_t *deque)
+{
+    house_t *house = deque_take_front(deque);
+
+    if (house == NULL)
+    {
+        return false;
+    }
+
+    house_destroy(house);
     return true;
 }
 
@@ -455,4 +483,53 @@ house_t **deque_to_array(const deque_t *deque)
     }
 
     return array;
+}
+
+const house_t *deque_front(const deque_t *deque)
+{
+    if (deque == NULL || deque->head == NULL)
+    {
+        return NULL;
+    }
+
+    return deque->head->house;
+}
+
+const house_t *deque_back(const deque_t *deque)
+{
+    if (deque == NULL || deque->tail == NULL)
+    {
+        return NULL;
+    }
+
+    return deque->tail->house;
+}
+
+deque_t *deque_clone(const deque_t *deque)
+{
+    if (deque == NULL)
+    {
+        return NULL;
+    }
+
+    deque_t *copy = deque_create();
+
+    if (copy == NULL)
+    {
+        return NULL;
+    }
+
+    for (node_t *current = deque->head; current != NULL; current = current->next)
+    {
+        house_t *house = house_clone(current->house);
+
+        if (house == NULL || !deque_push_back(copy, house))
+        {
+            house_destroy(house);
+            deque_destroy(copy);
+            return NULL;
+        }
+    }
+
+    return copy;
 }

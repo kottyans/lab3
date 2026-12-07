@@ -3,6 +3,7 @@
 #include "house.h"
 
 #include <stdlib.h>
+#include <stdbool.h>
 
 typedef struct Deque deque_t;
 
@@ -14,6 +15,12 @@ bool deque_push_back(deque_t *deque, house_t *house);
 
 bool deque_pop_front(deque_t *deque);
 bool deque_pop_back(deque_t *deque);
+
+house_t *deque_take_front(deque_t *deque);
+house_t *deque_take_back(deque_t *deque);
+const house_t *deque_front(const deque_t *deque);
+const house_t *deque_back(const deque_t *deque);
+deque_t *deque_clone(const deque_t *deque);
 
 size_t deque_size(const deque_t *deque);
 

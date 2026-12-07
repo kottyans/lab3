@@ -3,6 +3,52 @@
 #include <stdlib.h>
 #include <string.h>
 
+static bool test_take_and_clone(void)
+{
+    deque_t *deque = deque_create();
+    deque_t *copy = NULL;
+    house_t *first = house_create("A", "A", HOUSE_PANEL, 2000, true, false, 40, 10, 50.0);
+    house_t *second = house_create("B", "B", HOUSE_BRICK, 2001, true, false, 40, 10, 50.0);
+    bool passed = deque != NULL && first != NULL && second != NULL;
+
+    if (passed)
+    {
+        passed = deque_front(deque) == NULL && deque_back(deque) == NULL && deque_take_front(deque) == NULL && deque_take_back(deque) == NULL;
+        passed = deque_push_back(deque, first) && passed;
+        passed = deque_push_back(deque, second) && passed;
+        copy = deque_clone(deque);
+        passed = copy != NULL && deque_size(copy) == 2 && deque_front(copy) != first && deque_back(copy) != second && passed;
+        if (copy != NULL && deque_size(copy) == 2)
+        {
+            passed = house_compare_asc(deque_front(copy), first) == 0 && house_compare_asc(deque_back(copy), second) == 0 && passed;
+        }
+        passed = deque_front(deque) == first && deque_back(deque) == second && passed;
+        house_t *taken = deque_take_front(deque);
+        passed = taken == first && !house_is_owned(taken) && passed;
+        if (taken != NULL)
+        {
+            passed = deque_push_back(deque, taken) && passed;
+        }
+        taken = deque_take_back(deque);
+        passed = taken == first && !house_is_owned(taken) && passed;
+        taken = deque_take_back(deque);
+        passed = taken == second && !house_is_owned(taken) && deque_size(deque) == 0 && deque_front(deque) == NULL && deque_back(deque) == NULL && passed;
+        passed = deque_size(copy) == 2 && passed;
+    }
+
+    if (!house_is_owned(first))
+    {
+        house_destroy(first);
+    }
+    if (!house_is_owned(second))
+    {
+        house_destroy(second);
+    }
+    deque_destroy(deque);
+    deque_destroy(copy);
+    return passed;
+}
+
 int main(void)
 {
     deque_t *deque = deque_create();
@@ -613,6 +659,12 @@ int main(void)
     }
 
     deque_destroy(deque);
+
+    if (!test_take_and_clone())
+    {
+        puts("Take and clone test failed");
+        return EXIT_FAILURE;
+    }
 
     puts("All tests passed");
     return EXIT_SUCCESS;

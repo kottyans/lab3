@@ -136,6 +136,17 @@ bool house_set_owned(house_t *house)
     return true;
 }
 
+bool house_release(house_t *house)
+{
+    if (house == NULL || !house->is_owned)
+    {
+        return false;
+    }
+
+    house->is_owned = false;
+    return true;
+}
+
 house_t *house_clone(const house_t *house)
 {
     if (house == NULL)
