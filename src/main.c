@@ -155,6 +155,8 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
+    deque_t *output = deque;
+
     if (cli_should_sort(cli))
     {
         compare_func_t compare;
@@ -168,16 +170,26 @@ int main(int argc, char *argv[])
             compare = house_compare_desc;
         }
 
-        if (!cocktail_sort(deque, compare))
+        output = deque_clone(deque);
+
+        if (output == NULL || !quick_sort(output, compare))
         {
             fputs("Sorting failed\n", stderr);
+            deque_destroy(output);
             deque_destroy(deque);
             cli_destroy(cli);
             return EXIT_FAILURE;
         }
     }
 
-    if (!write_data(deque, cli))
+    result = write_data(output, cli);
+
+    if (output != deque)
+    {
+        deque_destroy(output);
+    }
+
+    if (!result)
     {
         fputs("Data output failed\n", stderr);
         deque_destroy(deque);

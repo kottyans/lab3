@@ -15,11 +15,16 @@ bool io_write_csv(FILE *file, const deque_t *deque)
         return false;
     }
 
-    node_t *current = deque_begin(deque);
+    deque_t *copy = deque_clone(deque);
 
-    while (current != NULL)
+    if (copy == NULL)
     {
-        const house_t *house = deque_get_house(current);
+        return false;
+    }
+
+    while (deque_size(copy) > 0)
+    {
+        const house_t *house = deque_front(copy);
 
         if (fprintf(file, "%s,%s,%d,%hu,%d,%d,%hhu,%hhu,%.2f\n",
                     house_get_developer(house),
@@ -32,12 +37,14 @@ bool io_write_csv(FILE *file, const deque_t *deque)
                     house_get_floors(house),
                     house_get_average_area(house)) < 0)
         {
+            deque_destroy(copy);
             return false;
         }
 
-        current = deque_next(current);
+        deque_pop_front(copy);
     }
 
+    deque_destroy(copy);
     return true;
 }
 
@@ -168,11 +175,16 @@ bool io_print_table(FILE *file, const deque_t *deque)
         return false;
     }
 
-    node_t *current = deque_begin(deque);
+    deque_t *copy = deque_clone(deque);
 
-    while (current != NULL)
+    if (copy == NULL)
     {
-        const house_t *house = deque_get_house(current);
+        return false;
+    }
+
+    while (deque_size(copy) > 0)
+    {
+        const house_t *house = deque_front(copy);
 
         if (fprintf(file, "%-50s %-50s %-10s %-6hu %-10s %-7s %-12hhu %-8hhu %-15.2f\n",
                     house_get_developer(house),
@@ -185,11 +197,13 @@ bool io_print_table(FILE *file, const deque_t *deque)
                     house_get_floors(house),
                     house_get_average_area(house)) < 0)
         {
+            deque_destroy(copy);
             return false;
         }
 
-        current = deque_next(current);
+        deque_pop_front(copy);
     }
 
+    deque_destroy(copy);
     return true;
 }
