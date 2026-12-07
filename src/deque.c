@@ -533,3 +533,68 @@ deque_t *deque_clone(const deque_t *deque)
 
     return copy;
 }
+
+bool deque_move_end(deque_t *source, deque_t *target, bool from_front, bool to_front)
+{
+    if (source == NULL || target == NULL || source->size == 0)
+    {
+        return false;
+    }
+
+    node_t *node = from_front ? source->head : source->tail;
+
+    if (node->prev != NULL)
+    {
+        node->prev->next = node->next;
+    }
+    else
+    {
+        source->head = node->next;
+    }
+
+    if (node->next != NULL)
+    {
+        node->next->prev = node->prev;
+    }
+    else
+    {
+        source->tail = node->prev;
+    }
+
+    source->size--;
+    node->prev = NULL;
+    node->next = NULL;
+
+    if (target->size == 0)
+    {
+        target->head = node;
+        target->tail = node;
+    }
+    else if (to_front)
+    {
+        node->next = target->head;
+        target->head->prev = node;
+        target->head = node;
+    }
+    else
+    {
+        node->prev = target->tail;
+        target->tail->next = node;
+        target->tail = node;
+    }
+
+    target->size++;
+    return true;
+}
+
+bool deque_swap_ends(deque_t *first, deque_t *second, bool first_front, bool second_front)
+{
+    if (first == NULL || second == NULL || first->size == 0 || second->size == 0)
+    {
+        return false;
+    }
+
+    node_t *a = first_front ? first->head : first->tail;
+    node_t *b = second_front ? second->head : second->tail;
+    return deque_swap(a, b);
+}
