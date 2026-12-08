@@ -1,5 +1,4 @@
 CC=gcc
-AR=ar
 CFLAGS=-O2 -Iinclude
 TARGET=lab3
 SRC=house.c deque.c generator.c cli.c sort.c io.c ollama.c
@@ -7,7 +6,7 @@ SRCDIR=src
 OBJDIR=build
 OBJ=$(SRC:%.c=%.o)
 OBJS=$(OBJ:%=$(OBJDIR)/%)
-LIB=$(OBJDIR)/liblab3.a
+LIB=liblab3.dylib
 HEADERS=include/house.h include/deque.h include/generator.h include/cli.h include/sort.h include/io.h
 TESTS=test_house test_deque test_generator test_cli test_sort test_io
 BENCHMARK=benchmark_sort
@@ -23,7 +22,7 @@ $(TARGET): $(SRCDIR)/main.c $(LIB)
 	$(CC) $(CFLAGS) $^ -o $@
 
 $(LIB): $(OBJS)
-	$(AR) rcs $@ $^
+	$(CC) -dynamiclib $^ -o $@
 
 $(OBJDIR)/%.o: $(SRCDIR)/%.c $(HEADERS)
 	$(CC) -c $(CFLAGS) $< -o $@
