@@ -1,57 +1,41 @@
 CC=gcc
+AR=ar
 CFLAGS=-O2 -Iinclude
-
-TEST_HOUSE=test_house
-TEST_DEQUE=test_deque
-TEST_GENERATOR=test_generator
-TEST_CLI=test_cli
-TEST_SORT=test_sort
-TEST_IO=test_io
 TARGET=lab3
+SRC=house.c deque.c generator.c cli.c sort.c io.c ollama.c
+SRCDIR=src
+OBJDIR=build
+OBJ=$(SRC:%.c=%.o)
+OBJS=$(OBJ:%=$(OBJDIR)/%)
+LIB=$(OBJDIR)/liblab3.a
+HEADERS=include/house.h include/deque.h include/generator.h include/cli.h include/sort.h include/io.h
+TESTS=test_house test_deque test_generator test_cli test_sort test_io
 BENCHMARK=benchmark_sort
-
-HOUSE_SRCS=src/house.c tests/test_house.c
-DEQUE_SRCS=src/house.c src/deque.c tests/test_deque.c
-GENERATOR_SRCS=src/house.c src/generator.c tests/test_generator.c src/deque.c
-CLI_SRCS=src/cli.c tests/test_cli.c
-SORT_SRCS=src/house.c src/deque.c src/sort.c tests/test_sort.c
-IO_SRCS=src/house.c src/deque.c src/io.c tests/test_io.c
-MAIN_SRCS=src/main.c src/ollama.c src/house.c src/deque.c src/generator.c src/cli.c src/sort.c src/io.c
-BENCHMARK_SRCS=src/house.c src/deque.c src/generator.c src/sort.c benchmark/benchmark.c
 
 RMCMD=rm -f
 ifeq ($(OS), Windows_NT)
     RMCMD=del /f
 endif
 
-all: $(TEST_HOUSE) $(TEST_DEQUE) $(TEST_GENERATOR) $(TEST_CLI) $(TEST_SORT) $(TEST_IO) $(TARGET) $(BENCHMARK)
+all: $(TARGET) $(TESTS) $(BENCHMARK)
 
-$(TEST_HOUSE): $(HOUSE_SRCS)
+$(TARGET): $(SRCDIR)/main.c $(LIB)
 	$(CC) $(CFLAGS) $^ -o $@
 
-$(TEST_DEQUE): $(DEQUE_SRCS)
+$(LIB): $(OBJS)
+	$(AR) rcs $@ $^
+
+$(OBJDIR)/%.o: $(SRCDIR)/%.c $(HEADERS)
+	$(CC) -c $(CFLAGS) $< -o $@
+
+$(TESTS): %: tests/%.c $(LIB)
 	$(CC) $(CFLAGS) $^ -o $@
 
-$(TEST_GENERATOR): $(GENERATOR_SRCS)
-	$(CC) $(CFLAGS) $^ -o $@
-
-$(TEST_CLI): $(CLI_SRCS)
-	$(CC) $(CFLAGS) $^ -o $@
-
-$(TEST_SORT): $(SORT_SRCS)
-	$(CC) $(CFLAGS) $^ -o $@
-
-$(TEST_IO): $(IO_SRCS)
-	$(CC) $(CFLAGS) $^ -o $@
-
-$(TARGET): $(MAIN_SRCS)
-	$(CC) $(CFLAGS) $^ -o $@
-
-$(BENCHMARK): $(BENCHMARK_SRCS)
+$(BENCHMARK): benchmark/benchmark.c $(LIB)
 	$(CC) $(CFLAGS) $^ -o $@
 
 clean:
-	$(RMCMD) $(TEST_HOUSE) $(TEST_DEQUE) $(TEST_GENERATOR) $(TEST_CLI) $(TEST_SORT) $(TEST_IO) $(TARGET) $(BENCHMARK)
+	$(RMCMD) $(TARGET) $(TESTS) $(BENCHMARK) $(LIB) $(OBJS)
 
 cleandata:
 	$(RMCMD) data/*.csv data/*.txt
