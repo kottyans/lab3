@@ -16,7 +16,7 @@ GENERATOR_SRCS=src/house.c src/generator.c tests/test_generator.c src/deque.c
 CLI_SRCS=src/cli.c tests/test_cli.c
 SORT_SRCS=src/house.c src/deque.c src/sort.c tests/test_sort.c
 IO_SRCS=src/house.c src/deque.c src/io.c tests/test_io.c
-MAIN_SRCS=src/main.c src/house.c src/deque.c src/generator.c src/cli.c src/sort.c src/io.c
+MAIN_SRCS=src/main.c src/ollama.c src/house.c src/deque.c src/generator.c src/cli.c src/sort.c src/io.c
 BENCHMARK_SRCS=src/house.c src/deque.c src/generator.c src/sort.c benchmark/benchmark.c
 
 RMCMD=rm -f

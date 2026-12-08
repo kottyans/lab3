@@ -69,6 +69,11 @@ bool io_read_csv(FILE *file, deque_t *deque)
 
     while (fgets(line, sizeof(line), file) != NULL)
     {
+        if (strcmp(line, "\n") == 0)
+        {
+            continue;
+        }
+
         size_t length = strlen(line);
 
         if (length == sizeof(line) - 1 && line[length - 1] != '\n')
