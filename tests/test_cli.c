@@ -1,145 +1,107 @@
 #include "cli.h"
 
+#include <assert.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
-int main(void)
+static void test_default(void)
 {
     cli_t *cli = cli_create();
 
-    if (cli == NULL)
-    {
-        fputs("CLI creation failed\n", stderr);
-        return EXIT_FAILURE;
-    }
-
-    if (cli_should_generate(cli) || cli_get_generate_count(cli) != 0 || cli_get_input_file(cli) != NULL ||
-        cli_get_output_file(cli) != NULL || cli_should_sort(cli) || cli_get_sort_order(cli) != ASCENDING_ORDER ||
-        cli_should_print(cli))
-    {
-        fputs("Wrong default CLI values\n", stderr);
-        cli_destroy(cli);
-        return EXIT_FAILURE;
-    }
-
-    char *args1[] =
-        {
-            "./lab3",
-            "-g", "100",
-            "-s",
-            "-t", "D",
-            "-o", "output.csv",
-            "-P",
-            NULL};
-
-    if (!cli_parse(9, args1, cli))
-    {
-        fputs("Short arguments test failed\n", stderr);
-        cli_destroy(cli);
-        return EXIT_FAILURE;
-    }
-
-    if (!cli_should_generate(cli) || cli_get_generate_count(cli) != 100 || cli_get_input_file(cli) != NULL ||
-        cli_get_output_file(cli) == NULL || strcmp(cli_get_output_file(cli), "output.csv") != 0 ||
-        !cli_should_sort(cli) || cli_get_sort_order(cli) != DESCENDING_ORDER || !cli_should_print(cli))
-    {
-        fputs("Wrong short argument values\n", stderr);
-        cli_destroy(cli);
-        return EXIT_FAILURE;
-    }
-
+    assert(cli != NULL);
+    assert(!cli_should_generate(cli));
+    assert(cli_get_generate_count(cli) == 0);
+    assert(cli_get_input_file(cli) == NULL);
+    assert(cli_get_output_file(cli) == NULL);
+    assert(!cli_should_sort(cli));
+    assert(cli_get_sort_order(cli) == ASCENDING_ORDER);
+    assert(!cli_should_print(cli));
     cli_destroy(cli);
+}
 
-    cli = cli_create();
+static void test_short_args(void)
+{
+    cli_t *cli = cli_create();
+    assert(cli != NULL);
+    char *args[] = {"./lab3", "-g", "100", "-s", "-t", "D", "-o", "output.csv", "-P", NULL};
 
-    if (cli == NULL)
-    {
-        return EXIT_FAILURE;
-    }
+    bool result = cli_parse(9, args, cli);
 
-    char *args2[] =
-        {
-            "./lab3",
-            "--sort",
-            "--type=asc",
-            "--in=data.csv",
-            "--out=output.txt",
-            "--print",
-            NULL};
-
-    if (!cli_parse(6, args2, cli))
-    {
-        fputs("Long arguments test failed\n", stderr);
-        cli_destroy(cli);
-        return EXIT_FAILURE;
-    }
-
-    if (cli_should_generate(cli) || cli_get_generate_count(cli) != 0 || cli_get_input_file(cli) == NULL ||
-        strcmp(cli_get_input_file(cli), "data.csv") != 0 || cli_get_output_file(cli) == NULL ||
-        strcmp(cli_get_output_file(cli), "output.txt") != 0 || !cli_should_sort(cli) ||
-        cli_get_sort_order(cli) != ASCENDING_ORDER || !cli_should_print(cli))
-    {
-        fputs("Wrong long argument values\n", stderr);
-        cli_destroy(cli);
-        return EXIT_FAILURE;
-    }
-
+    assert(result);
+    assert(cli_should_generate(cli));
+    assert(cli_get_generate_count(cli) == 100);
+    assert(cli_get_input_file(cli) == NULL);
+    assert(cli_get_output_file(cli) != NULL);
+    assert(strcmp(cli_get_output_file(cli), "output.csv") == 0);
+    assert(cli_should_sort(cli));
+    assert(cli_get_sort_order(cli) == DESCENDING_ORDER);
+    assert(cli_should_print(cli));
     cli_destroy(cli);
+}
 
-    cli = cli_create();
+static void test_long_args(void)
+{
+    cli_t *cli = cli_create();
+    assert(cli != NULL);
+    char *args[] = {"./lab3", "--sort", "--type=asc", "--in=data.csv", "--out=output.txt", "--print", NULL};
 
-    if (cli == NULL)
-    {
-        return EXIT_FAILURE;
-    }
+    bool result = cli_parse(6, args, cli);
 
-    char *args3[] =
-        {
-            "./lab3",
-            "--generate", "250",
-            "--sort",
-            "--type=desc",
-            NULL};
-
-    if (!cli_parse(5, args3, cli) || !cli_should_generate(cli) || cli_get_generate_count(cli) != 250 ||
-        !cli_should_sort(cli) || cli_get_sort_order(cli) != DESCENDING_ORDER)
-    {
-        fputs("Generation test failed\n", stderr);
-        cli_destroy(cli);
-        return EXIT_FAILURE;
-    }
-
+    assert(result);
+    assert(!cli_should_generate(cli));
+    assert(cli_get_generate_count(cli) == 0);
+    assert(cli_get_input_file(cli) != NULL);
+    assert(strcmp(cli_get_input_file(cli), "data.csv") == 0);
+    assert(cli_get_output_file(cli) != NULL);
+    assert(strcmp(cli_get_output_file(cli), "output.txt") == 0);
+    assert(cli_should_sort(cli));
+    assert(cli_get_sort_order(cli) == ASCENDING_ORDER);
+    assert(cli_should_print(cli));
     cli_destroy(cli);
+}
 
-    cli = cli_create();
+static void test_generate(void)
+{
+    cli_t *cli = cli_create();
+    assert(cli != NULL);
+    char *args[] = {"./lab3", "--generate", "250", "--sort", "--type=desc", NULL};
 
-    if (cli == NULL)
-    {
-        return EXIT_FAILURE;
-    }
+    bool result = cli_parse(5, args, cli);
 
-    char *args4[] =
-        {
-            "./lab3",
-            "-i", "data.csv",
-            "-t", "A",
-            "-s",
-            NULL};
-
-    if (!cli_parse(6, args4, cli) || !cli_should_sort(cli) || cli_get_sort_order(cli) != ASCENDING_ORDER ||
-        cli_get_input_file(cli) == NULL || strcmp(cli_get_input_file(cli), "data.csv") != 0)
-    {
-        fputs("Input file test failed\n", stderr);
-        cli_destroy(cli);
-        return EXIT_FAILURE;
-    }
-
+    assert(result);
+    assert(cli_should_generate(cli));
+    assert(cli_get_generate_count(cli) == 250);
+    assert(cli_should_sort(cli));
+    assert(cli_get_sort_order(cli) == DESCENDING_ORDER);
     cli_destroy(cli);
+}
 
+static void test_input(void)
+{
+    cli_t *cli = cli_create();
+    assert(cli != NULL);
+    char *args[] = {"./lab3", "-i", "data.csv", "-t", "A", "-s", NULL};
+
+    bool result = cli_parse(6, args, cli);
+
+    assert(result);
+    assert(cli_should_sort(cli));
+    assert(cli_get_sort_order(cli) == ASCENDING_ORDER);
+    assert(cli_get_input_file(cli) != NULL);
+    assert(strcmp(cli_get_input_file(cli), "data.csv") == 0);
+    cli_destroy(cli);
+}
+
+static void test_wrong_args(void)
+{
     char *wrong_args[][6] =
         {
             {"./lab3", NULL},
+            {"./lab3", "-s", "--type=asc", "--type=desc", NULL},
+            {"./lab3", "-s", "--type=desc", "--type=asc", NULL},
+            {"./lab3", "-s", "-i", "", NULL},
+            {"./lab3", "-s", "-o", "", NULL},
+            {"./lab3", "-o", "-s", NULL},
             {"./lab3", "--unknown", NULL},
             {"./lab3", "-g", NULL},
             {"./lab3", "-g", "0", NULL},
@@ -167,31 +129,47 @@ int main(void)
 
     for (size_t i = 0; i < tests_count; i++)
     {
-        cli = cli_create();
-
-        if (cli == NULL)
-        {
-            return EXIT_FAILURE;
-        }
-
+        cli_t *cli = cli_create();
+        assert(cli != NULL);
         int argc = 0;
-
         while (wrong_args[i][argc] != NULL)
         {
             argc++;
         }
 
-        if (cli_parse(argc, wrong_args[i], cli))
-        {
-            fprintf(stderr, "Wrong arguments test %zu failed\n", i + 1);
-            cli_destroy(cli);
-            return EXIT_FAILURE;
-        }
+        bool result = cli_parse(argc, wrong_args[i], cli);
 
+        assert(!result);
         cli_destroy(cli);
     }
+}
 
-    puts("All CLI tests passed");
+static void test_invalid_params(void)
+{
+    cli_t *cli = cli_create();
+    assert(cli != NULL);
+    char *args[] = {"./lab3", "-s", NULL};
 
+    bool no_cli = cli_parse(2, args, NULL);
+    bool no_args = cli_parse(2, NULL, cli);
+    bool no_count = cli_parse(0, args, cli);
+
+    assert(!no_cli);
+    assert(!no_args);
+    assert(!no_count);
+    cli_destroy(cli);
+    cli_destroy(NULL);
+}
+
+int main(void)
+{
+    test_default();
+    test_short_args();
+    test_long_args();
+    test_generate();
+    test_input();
+    test_wrong_args();
+    test_invalid_params();
+    puts("CLI tests: OK");
     return EXIT_SUCCESS;
 }
