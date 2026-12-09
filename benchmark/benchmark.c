@@ -10,7 +10,8 @@
 #define REPEATS 10
 #define BATCH 5
 #define SEED 42
-#define COCKTAIL_MAX 4000
+#define MAX_SIZE 4000
+#define SIZE_STEP 200
 
 typedef bool (*sort_func_t)(deque_t *, compare_func_t);
 
@@ -106,13 +107,11 @@ static bool run_size(size_t count, const char *name, sort_func_t sort)
 
 int main(void)
 {
-    size_t sizes[] = {100, 250, 500, 1000, 2000, 4000, 8000, 16000, 32000};
-
     puts("Sort,Size,Mode,Run,Batch,Time,Tick");
 
-    for (size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); i++)
+    for (size_t size = SIZE_STEP; size <= MAX_SIZE; size += SIZE_STEP)
     {
-        if ((sizes[i] <= COCKTAIL_MAX && !run_size(sizes[i], "Cocktail", cocktail_sort)) || !run_size(sizes[i], "Quick", quick_sort))
+        if (!run_size(size, "Cocktail", cocktail_sort) || !run_size(size, "Quick", quick_sort))
         {
             fputs("Measure failed\n", stderr);
             return EXIT_FAILURE;
