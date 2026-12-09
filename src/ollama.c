@@ -9,7 +9,12 @@
 
 bool generate_ai_data(deque_t *deque, size_t count)
 {
-    if (deque == NULL)
+    return generate_ai_data_with_runner(deque, count, system);
+}
+
+bool generate_ai_data_with_runner(deque_t *deque, size_t count, int (*run)(const char *))
+{
+    if (deque == NULL || run == NULL)
     {
         return false;
     }
@@ -22,7 +27,7 @@ bool generate_ai_data(deque_t *deque, size_t count)
     char command[COMMAND_SIZE];
     sprintf(command, "ollama run " MODEL " '" PROMPT "' > " AI_FILE, count);
 
-    if (system(command) != 0)
+    if (run(command) != 0)
     {
         remove(AI_FILE);
         return false;
