@@ -8,7 +8,7 @@
 #include <time.h>
 
 #define REPEATS 10
-#define BATCH 5
+#define BATCH 10
 #define SEED 42
 #define MAX_SIZE 4000
 #define SIZE_STEP 200
