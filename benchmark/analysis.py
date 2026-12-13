@@ -80,6 +80,7 @@ def summarize(groups):
 
 
 # аппроксимация и оценка сложности
+# аппроксимация и оценка сложности
 def fit_models(name, rows):
     # выбираем только результаты нужной сортировки
     data = [row for row in rows if row[0] == name]
@@ -89,6 +90,7 @@ def fit_models(name, rows):
     y = np.array([row[2] for row in data])
     # массив общих погрешностей
     error = np.array([row[5] for row in data])
+    # функции для аппроксимации
     models = {
         "n": lambda n: n,
         "n log n": lambda n: n * np.log(n),
@@ -97,26 +99,24 @@ def fit_models(name, rows):
     }
     # список результатов аппроксимации
     scores = []
-    # график размером 9 на 6
     plt.figure(figsize=(9, 6))
     # рисуем экспериментальные точки с погрешностями
     plt.errorbar(x, y, yerr=error, fmt="o", capsize=4, label="Measurements")
-    # создание равномерной последовательности (создаем 300 равномерно расположенных чисел)
+    # создаем 300 равномерно расположенных точек
     grid = np.linspace(x.min(), x.max(), 300)
-    # дальше метод наименьших квадраотв
     for label, func in models.items():
         f = func(x)
-        # формула для поиска главного коэффиуиента (выводится через взятие производной в формуле наименьших квадратов)
+        # находим коэффициент методом наименьших квадратов
         a = np.sum(f * y) / np.sum(f**2)
-        # предсказанные значения
+        # значения аппроксимированной функции
         predicted = a * f
-        # RMSE — Root Mean Square Error, среднеквадратичная ошибка
+        # среднеквадратичная ошибка
         rmse = np.sqrt(np.mean((predicted - y) ** 2))
-        # относительная ошибка (нужен просто для оценки результата)
-        relative = np.sqrt(np.mean(((predicted - y) / np.maximum(y, 1e-12)) ** 2))
+        # относительная среднеквадратичная ошибка
+        relative = np.sqrt(np.mean(((predicted - y) / y) ** 2))
         # сохраняем результаты
         scores.append([name, label, a, rmse, relative])
-        # строим кривую модели по 300 точкам
+        # строим кривую модели
         plt.plot(grid, a * func(grid), label=label)
     # оформление графика
     plt.xlabel("Number of houses")
@@ -148,6 +148,8 @@ def compare(rows):
     plt.xticks(range(200, 4001, 400))
     plt.xlabel("Number of houses")
     plt.ylabel("CPU time per sort (s)")
+    plt.yscale("log")
+    plt.xscale("log")
     plt.legend()
     plt.grid(alpha=0.3)
     plt.tight_layout()
@@ -155,18 +157,142 @@ def compare(rows):
     plt.close()
 
 
+def pair_method(rows):
+    for name in ["Cocktail", "Quick"]:
+        data = [row for row in rows if row[0] == name]
+        x = np.array([row[1] for row in data], dtype=float)
+        y = np.array([row[2] for row in data])
+        log_x = np.log(x)
+        log_y = np.log(y)
+        half = len(x) // 2
+        # угловые коэффициенты по парам точек
+        slopes = (log_y[half:] - log_y[:half]) / (log_x[half:] - log_x[:half])
+        # средний угловой коэффициент
+        mean = np.mean(slopes)
+        # погрешность среднего с коэффициентом Стьюдента для доверительной вероятности 0.95 и степеней свободы 9
+        error = 2.262 * np.std(slopes, ddof=1) / np.sqrt(len(slopes))
+        # доверительный интервал
+        lower = mean - error
+        upper = mean + error
+        # теоретическое значение
+        if name == "Cocktail":
+            expected = 2
+        else:
+            # логарифмируем nlog(n), чтобы найти наклон графика в логарифмических координатах
+            log_theory = np.log(x * np.log(x))
+            # cчитаем теоретические угловые коэффициенты по тем же десяти парам точек, что и в эксперименте и находим их среднее арифметическое
+            expected = np.mean(
+                (log_theory[half:] - log_theory[:half]) / (log_x[half:] - log_x[:half])
+            )
+        print(name + " Sort")
+        print(f"Mean slope: {mean:.4f}")
+        print(f"Error: {error:.4f}")
+        print(f"Confidence interval: [{lower:.4f}; {upper:.4f}]")
+        print(f"Theoretical slope: {expected:.4f}")
+        print(f"Theory confirmed: {lower <= expected <= upper}")
+        print()
+
+
+# оценка влияния младших членов на угловой коэффициент
+def check_model(rows):
+    for name in ["Cocktail", "Quick"]:
+        # выбираем результаты нужной сортировки
+        data = [row for row in rows if row[0] == name]
+        # массив размеров деков
+        x = np.array([row[1] for row in data], dtype=float)
+        # массив средних времен сортировки
+        y = np.array([row[2] for row in data])
+        # находим коэффициенты полной функции
+        if name == "Cocktail":
+            a, b, c = np.polyfit(x, y, 2)
+            main_term = a * x**2
+        else:
+            matrix = np.column_stack((x * np.log(x), x, np.ones(len(x))))
+            a, b, c = np.linalg.lstsq(matrix, y, rcond=None)[0]
+            main_term = a * x * np.log(x)
+        # значения младших членов
+        linear_term = b * x
+        free_term = c
+        # значения полной функции
+        predicted = main_term + linear_term + free_term
+        # проверяем возможность логарифмирования
+        if np.any(predicted <= 0) or np.any(main_term <= 0):
+            print(name + ": Model has non-positive values")
+            continue
+        # переход к логарифмическим координатам
+        log_x = np.log(x)
+        log_y = np.log(y)
+        log_main = np.log(main_term)
+        log_model = np.log(predicted)
+        # делим точки на две равные части
+        half = len(x) // 2
+        # разность логарифмов размеров для каждой пары точек
+        dx = log_x[half:] - log_x[:half]
+        # угловые коэффициенты экспериментальных точек
+        slopes = (log_y[half:] - log_y[:half]) / dx
+        # угловые коэффициенты без младших членов
+        main_slopes = (log_main[half:] - log_main[:half]) / dx
+        # угловые коэффициенты с младшими членами
+        model_slopes = (log_model[half:] - log_model[:half]) / dx
+        # средние угловые коэффициенты
+        mean = np.mean(slopes)
+        expected = np.mean(main_slopes)
+        model_mean = np.mean(model_slopes)
+        # погрешность среднего углового коэффициента
+        error = 2.262 * np.std(slopes, ddof=1) / np.sqrt(len(slopes))
+        # доверительный интервал
+        lower = mean - error
+        upper = mean + error
+        # изменение наклона при учете младших членов
+        slope_change = model_mean - expected
+        # исходное и оставшееся расхождения
+        difference = mean - expected
+        remaining = mean - model_mean
+        print(name + " Model")
+        print(f"a = {a:.10e}")
+        print(f"b = {b:.10e}")
+        print(f"c = {c:.10e}")
+        print(f"Model slope: {model_mean:.4f}")
+        print(f"Slope change: {slope_change:.4f}")
+        # доля расхождения устраненная при учете младших членов
+        if difference != 0:
+            explained = (1 - abs(remaining) / abs(difference)) * 100
+            print(f"Explained difference: {explained:.2f}%")
+        print(f"Model in interval: {lower <= model_mean <= upper}")
+        # относительный вклад младших членов
+        linear_percent = linear_term / main_term * 100
+        free_percent = free_term / main_term * 100
+        # суммарный вклад младших членов
+        total_percent = linear_percent + free_percent
+        print()
+        print(f"{'Size':>6} {'Linear (%)':>12} {'Free (%)':>12} {'Total (%)':>12}")
+        # выводим влияние младших членов для нескольких размеров дека
+        for i in range(len(x)):
+            if x[i] == 200 or x[i] % 1000 == 0:
+                print(
+                    f"{int(x[i]):>6}"
+                    f" {linear_percent[i]:>12.4f}"
+                    f" {free_percent[i]:>12.4f}"
+                    f" {total_percent[i]:>12.4f}"
+                )
+        print()
+
+
 def main():
-    # читаем исходные измерения и записываем их по группам
+    # читаем исходные измерения
     groups = read_results()
-    # читаем исходные измерения и распределяем их по группам.
+    # рассчитываем средние значения и погрешности
     rows = summarize(groups)
-    # получим 8 строк
+    # аппроксимируем результаты измерений
     scores = fit_models("Cocktail", rows) + fit_models("Quick", rows)
+    # сохраняем результаты аппроксимации
     with open("benchmark/models.csv", "w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["Sort", "Model", "A", "RMSE", "RelativeRMSE"])
         writer.writerows(scores)
     compare(rows)
+    pair_method(rows)
+    check_model(rows)
     print("Analysis saved in benchmark folder")
 
 
