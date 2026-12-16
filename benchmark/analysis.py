@@ -80,7 +80,6 @@ def summarize(groups):
 
 
 # аппроксимация и оценка сложности
-# аппроксимация и оценка сложности
 def fit_models(name, rows):
     # выбираем только результаты нужной сортировки
     data = [row for row in rows if row[0] == name]
@@ -157,6 +156,7 @@ def compare(rows):
     plt.close()
 
 
+# метод парных точек (чтобы посчитать уголовой коэффициент и доверительный интервал)
 def pair_method(rows):
     for name in ["Cocktail", "Quick"]:
         data = [row for row in rows if row[0] == name]
@@ -207,7 +207,10 @@ def check_model(rows):
             a, b, c = np.polyfit(x, y, 2)
             main_term = a * x**2
         else:
+            # объединяем три массива в элеметны одной матрицы (если умножить матрицу на вектор коэффициентов получим значени функции)
             matrix = np.column_stack((x * np.log(x), x, np.ones(len(x))))
+            # ищем такой верктор коэффициентов чтобы величина суммы квадратов была наименьшей (решаем задачу наименьших квадратов)
+            # rcond - параметр численного определения ранга матрицы, [0] потому что нам нужны только коэффиуиенты
             a, b, c = np.linalg.lstsq(matrix, y, rcond=None)[0]
             main_term = a * x * np.log(x)
         # значения младших членов
